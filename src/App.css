@@ -509,34 +509,63 @@ button { cursor: pointer; }
   color: var(--muted);
   font-size: 9px;
 }
-.tracking-empty {
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px dashed var(--line);
-  background: rgba(255,255,255,.012);
-}
-.tracking-empty strong,
-.tracking-empty span { display: block; }
-.tracking-empty strong { color: var(--ink); font-size: 12px; }
-.tracking-empty p {
-  margin: 8px 0;
+.tracking-controls { display: flex; align-items: center; gap: 7px; }
+.tracking-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-}
-.tracking-empty span {
-  margin-top: 12px;
-  color: var(--green);
   font-size: 9px;
   font-weight: 900;
+  text-transform: uppercase;
 }
-.tracking-empty code {
-  display: inline-block;
-  margin-top: 5px;
-  padding: 7px 9px;
+.tracking-controls select {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 1px;
   background: var(--bg);
   color: var(--ink);
   font-size: 10px;
+  outline: 0;
+}
+.tracking-controls .primary-button,
+.tracking-controls .secondary-button { height: 36px; padding: 0 11px; }
+.pitch-wrap { margin-top: 12px; }
+.pitch { display: block; width: 100%; max-height: 430px; border-radius: 2px; }
+.pitch-base { fill: #173e2c; }
+.pitch-outside { fill: #22583e; stroke: #d8e8dc; stroke-width: 3; }
+.pitch-line { fill: none; stroke: rgba(238,246,241,.82); stroke-width: 2; }
+.pitch-center { fill: #eef6f1; }
+.track-path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+.track-path.track-left { stroke: var(--green); }
+.track-path.track-right { stroke: var(--orange); }
+.track-pulse { fill-opacity: .12; stroke-width: 2; animation: track-pulse 1.4s ease-out infinite; }
+.track-pulse.track-left { fill: var(--green); stroke: #d0f78b; }
+.track-pulse.track-right { fill: var(--orange); stroke: #f5bd9b; }
+.track-marker circle { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 4px 7px rgba(0,0,0,.45)); }
+.track-marker.track-left circle { fill: var(--green); }
+.track-marker.track-right circle { fill: var(--orange); }
+.track-marker text { fill: #10140f; font-size: 12px; font-weight: 950; }
+.tracking-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+}
+.tracking-legend small { margin-left: auto; }
+.tracking-timeline { display: block; width: 100%; margin-top: 8px; accent-color: var(--green); }
+.tracking-note {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+}
+@keyframes track-pulse {
+  0% { opacity: .9; transform: scale(.72); transform-origin: center; }
+  100% { opacity: 0; transform: scale(1.25); transform-origin: center; }
 }
 
 .modal-backdrop {
@@ -939,4 +968,9 @@ button { cursor: pointer; }
   .season-rating-grid { grid-template-columns: repeat(2, 1fr); }
   .tracking-panel { padding: 14px 12px 10px; }
   .tracking-heading { align-items: flex-start; flex-direction: column; }
+  .tracking-controls { width: 100%; flex-wrap: wrap; }
+  .tracking-controls label { margin-right: auto; }
+  .pitch { max-height: 310px; }
+  .tracking-legend { flex-wrap: wrap; gap: 8px; }
+  .tracking-legend small { width: 100%; margin: 0; text-align: center; }
 }

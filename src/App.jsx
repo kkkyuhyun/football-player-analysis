@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import './App.css'
 
 const STAT_KEYS = [
@@ -723,23 +723,165 @@ function playerMatchesRole(player, role) {
 }
 
 function ActivityTrack({ left, right }) {
-  const selectedPlayers = [left, right].filter(Boolean).map((player) => player.name).join(' · ')
+  const [running, setRunning] = useState(true)
+  const [progress, setProgress] = useState(0)
+  const [speed, setSpeed] = useState(1)
+  const progressRef = useRef(0)
+
+  const routes = useMemo(() => [left, right].map((player, playerIndex) => {
+    if (!player) return null
+    const position = (player.position || '').toLowerCase()
+    const isCentral = /cm|dm|중앙/.test(position)
+    const isWide = /rw|lw|wing|윙어|측면/.test(position)
+    const isAttackingMid = /am|공격형/.test(position)
+    const isForward = /st|striker|cf|fw|공격수/.test(position)
+    const baseX = isCentral ? 0.52 : isAttackingMid ? 0.64 : isWide ? 0.72 : isForward ? 0.8 : 0.38
+    const baseY = position.includes('rw') ? 0.34 : position.includes('lw') ? 0.66 : 0.5
+    const seed = [...player.id].reduce((sum, character) => sum + character.charCodeAt(0), 0)
+    const phase = (seed % 360) * Math.PI / 180
+    const phaseTwo = phase + 1.7 + playerIndex * 0.8
+    const attack = Number(player.attack) || 50
+    const dribble = Number(player.dribble) || 50
+    const defense = Number(player.defense) || 50
+    const vision = Number(player.vision) || 50
+    const physical = Number(player.physical) || 50
+    const movementScale = 0.7 + physical / 100 * 0.5
+    const xRange = (0.07 + (attack + dribble) / 200 * 0.06) * movementScale
+    const yRange = (0.09 + (defense + vision) / 200 * 0.05) * movementScale
+    const points = Array.from({ length: 181 }, (_, index) => {
+      const minute = index * 0.5
+      const x = baseX
+        + Math.sin(minute * 0.25 + phase) * xRange
+        + Math.sin(minute * 0.071 + phaseTwo) * xRange * 0.45
+      const y = baseY
+        + Math.sin(minute * 0.17 + phaseTwo) * yRange
+        + Math.sin(minute * 0.053 + phase) * yRange * 0.4
+      return [
+        24 + Math.max(0.04, Math.min(x, 0.96)) * 672,
+        22 + Math.max(0.04, Math.min(y, 0.96)) * 416,
+      ]
+    })
+    return { player, className: playerIndex === 0 ? 'track-left' : 'track-right', points }
+  }).filter(Boolean), [left, right])
+
+  useEffect(() => {
+    if (!running) return undefined
+
+    let frameId
+    let previous = performance.now()
+    const animate = (now) => {
+      const elapsed = Math.min(now - previous, 80)
+      previous = now
+      const nextProgress = Math.min(1, progressRef.current + elapsed / 90000 * speed)
+      progressRef.current = nextProgress
+      setProgress(nextProgress)
+      if (nextProgress >= 1) {
+        setRunning(false)
+        return
+      }
+      frameId = requestAnimationFrame(animate)
+    }
+    frameId = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(frameId)
+  }, [running, speed])
 
   return (
     <section className="tracking-panel">
       <div className="tracking-heading">
         <div>
-          <h3>실제 이동 경로 트래킹</h3>
-          <span>실측 좌표가 있어야 90분 경로와 구역 점유를 표시할 수 있습니다.</span>
+          <h3>90분 이동 경로 시뮬레이션</h3>
+          <span>통계 기반 가상 경로 · 실측 GPS/광학 트래킹이 아닙니다.</span>
+        </div>
+        <div className="tracking-controls">
+          <label>
+            속도
+            <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
+              <option value="0.5">0.5×</option>
+              <option value="1">1×</option>
+              <option value="2">2×</option>
+            </select>
+          </label>
+          <button type="button" className="secondary-button" onClick={() => {
+            progressRef.current = 0
+            setProgress(0)
+            setRunning(true)
+          }}>처음부터</button>
+          <button type="button" className="primary-button" onClick={() => {
+            if (progress >= 1) {
+              progressRef.current = 0
+              setProgress(0)
+              setRunning(true)
+              return
+            }
+            setRunning((current) => !current)
+          }}>
+            {running ? '일시정지' : '재생'}
+          </button>
         </div>
       </div>
-      <div className="tracking-empty">
-        <strong>실제 선수 위치 데이터가 없습니다</strong>
-        <p>선택 선수: {selectedPlayers}. 현재 자료는 시즌 통계와 경기 이벤트이며, 이 정보만으로 공이 없을 때의 이동 경로나 90분 궤적을 복원할 수 없습니다.</p>
-        <span>필요한 좌표 CSV 열</span>
-        <code>player,match_id,period,time_s,x_m,y_m</code>
-        <p>실측 파일을 받으면 경기·전후반을 분리하고, 1초 초과 결측 구간은 연결하지 않아 실제 관측 경로만 표시해야 합니다.</p>
+
+      <div className="pitch-wrap">
+        <svg className="pitch" viewBox="0 0 720 460" aria-label="통계 기반 90분 가상 이동 경로">
+          <rect className="pitch-base" x="0" y="0" width="720" height="460" rx="8" />
+          <rect className="pitch-outside" x="24" y="22" width="672" height="416" />
+          <line className="pitch-line" x1="360" y1="22" x2="360" y2="438" />
+          <circle className="pitch-line" cx="360" cy="230" r="62" />
+          <circle className="pitch-center" cx="360" cy="230" r="4" />
+          <rect className="pitch-line" x="24" y="138" width="126" height="184" />
+          <rect className="pitch-line" x="570" y="138" width="126" height="184" />
+          <rect className="pitch-line" x="24" y="184" width="54" height="92" />
+          <rect className="pitch-line" x="642" y="184" width="54" height="92" />
+          <circle className="pitch-line" cx="150" cy="230" r="44" />
+          <circle className="pitch-line" cx="570" cy="230" r="44" />
+          {routes.map(({ player, className, points }) => {
+            const scaled = progress * (points.length - 1)
+            const index = Math.floor(scaled)
+            const amount = scaled - index
+            const current = index < points.length - 1
+              ? [
+                points[index][0] + (points[index + 1][0] - points[index][0]) * amount,
+                points[index][1] + (points[index + 1][1] - points[index][1]) * amount,
+              ]
+              : points[points.length - 1]
+            const visiblePoints = points.slice(0, index + 1)
+            if (progress > 0 && index < points.length - 1) visiblePoints.push(current)
+            const path = visiblePoints
+              .map(([x, y], pointIndex) => `${pointIndex === 0 ? 'M' : 'L'} ${x} ${y}`)
+              .join(' ')
+            return (
+              <g key={player.id}>
+                {path && <path className={`track-path ${className}`} d={path} />}
+                <circle className={`track-pulse ${className}`} cx={current[0]} cy={current[1]} r="22" />
+                <g className={`track-marker ${className}`} transform={`translate(${current[0]} ${current[1]})`}>
+                  <circle r="18" />
+                  <text textAnchor="middle" dominantBaseline="middle">{player.name.slice(0, 1)}</text>
+                </g>
+              </g>
+            )
+          })}
+        </svg>
+        <div className="tracking-legend">
+          {left && <span><i className="dot left-dot" />{left.name}</span>}
+          {right && <span><i className="dot right-dot" />{right.name}</span>}
+          <small>{Math.min(90, Math.floor(progress * 90))}′ / 90′ · 공격 방향 좌→우 정규화</small>
+        </div>
+        <input
+          className="tracking-timeline"
+          type="range"
+          min="0"
+          max="1"
+          step="0.001"
+          value={progress}
+          aria-label="시뮬레이션 경기 시간"
+          onChange={(event) => {
+            const nextProgress = Number(event.target.value)
+            progressRef.current = nextProgress
+            setProgress(nextProgress)
+            if (nextProgress >= 1) setRunning(false)
+          }}
+        />
       </div>
+      <p className="tracking-note">포지션과 2026 능력치로 구역·이동 폭을 구성한 가상 경로입니다. 90분 풀타임 가정이며, 같은 경기의 실제 기록이나 선수의 정확한 위치를 뜻하지 않습니다.</p>
     </section>
   )
 }
