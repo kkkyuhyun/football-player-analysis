@@ -415,7 +415,76 @@ const SUPPLIED_PLAYER_ANALYSIS = {
     },
   },
   'hwang-seo-woong-pohang-2026': {
+    ratingSeason: '2026',
+    ratingHistory: [
+      {
+        year: '2025',
+        attack: 50,
+        passing: 86,
+        dribble: 25,
+        defense: 57,
+        vision: 55,
+        estimated: true,
+        method: 'K리그1 득점·도움 per90, Sofascore 패스·드리블 성공률, 경기당 수비 지표·키패스 환산. 10경기/173분 세부 표본이라 신뢰도 제한.',
+      },
+      {
+        year: '2026',
+        attack: 55,
+        passing: 83,
+        dribble: 58,
+        defense: 69,
+        vision: 62,
+        estimated: true,
+        method: 'FBref/FotMob 제공치 환산: 공격포인트 per90, 패스·드리블 성공률, 경기당 태클·인터셉트·회수·기회 창출. 체력은 근거 자료 없어 미평가.',
+      },
+    ],
+    ratingNote: '25년은 Sofascore 10경기/173분 세부 표본 기반입니다. OVR은 25·26년 점수의 항목별 평균 후, 체력 미평가를 제외한 5개 항목 평균이며 모두 기록 환산 추정치입니다.',
+    dataStatus: '2025·2026 기록 기반 능력치 추정',
     seasonRecords: [
+      {
+        id: 'hwang-2025-k-league-1',
+        season: '2025',
+        club: '포항 스틸러스',
+        competition: 'K리그1',
+        appearances: 12,
+        starts: 2,
+        minutes: 187,
+        goals: 0,
+        assists: 0,
+        sourceNote: 'FBref 최종 시즌 집계 · Sofascore 세부 지표는 별도 10경기/173분 표본 · 사용자 제공 자료 · 검증 전',
+        metrics: [
+          ['평균 출전 시간', '15.6분 (187/12)'],
+          ['경고 / 퇴장', '1 / 0'],
+          ['Sofascore 세부 지표 표본', '10경기 / 173분 · 최종 집계와 다름'],
+          ['패스 성공률', '86%'],
+          ['경기당 키패스', '0.2회'],
+          ['드리블 성공 / 성공률', '0.1회 / 25%'],
+          ['경기당 태클 / 인터셉트 / 볼 회수', '0.5 / 0.2 / 1.1회'],
+          ['지상 / 공중 경합 승률', '35% / 57%'],
+          ['경기당 볼 소유권 상실', '2.9회'],
+          ['표본 주의', '출전 시간이 짧아 기술 지표는 확정 평가 근거로 보기 어려움'],
+        ],
+        sources: [
+          ['FBref 2025 포항 기록', 'https://fbref.com/en/squads/82d18831/2025/Pohang-Steelers-Stats'],
+          ['Sofascore 2025 표본', 'https://www.sofascore.com/football/player/seo-woong-hwang/1632975'],
+          ['Flashscore 시즌별 기록', 'https://www.flashscore.co.kr/player/hwang-seo-woong/YcxhN1Ni/'],
+        ],
+      },
+      {
+        id: 'hwang-2025-acl2-kaya',
+        season: '2025-26',
+        club: '포항 스틸러스',
+        competition: 'AFC 챔피언스리그2 · 조별리그',
+        goals: 1,
+        sourceNote: 'K리그1 기록과 분리 · 대회 출전 수/시간은 사용자 자료에 없어 미기재 · 검증 전',
+        events: [
+          ['2025-10-02', '카야 일로일로', '2-0 승리 · 후반 추가시간 헤딩골 · 프로 데뷔골'],
+        ],
+        sources: [
+          ['SBS 카야전 보도', 'https://news.sbs.co.kr/news/endPage.do?news_id=N1008282265'],
+          ['뉴스1 경기 보도', 'https://www.news1.kr/sports/soccer/5934159'],
+        ],
+      },
       {
         id: 'hwang-2026-k-league-1',
         season: '2026',
@@ -454,7 +523,7 @@ const SUPPLIED_PLAYER_ANALYSIS = {
         ],
         sources: [
           ['FotMob 선수 기록', 'https://www.fotmob.com/players/1612389/hwang-seo-ung'],
-          ['FBref 포항 2026 기록', 'https://fbref.com/en/squads/82d18831/Pohang-Steelers-Stats'],
+          ['FBref 포항 2026 기록', 'https://fbref.com/en/squads/82d18831/2026/c55/Pohang-Steelers-Stats-K-League-1'],
           ['Transfermarkt 선수 프로필', 'https://www.transfermarkt.com/seo-woong-hwang/profil/spieler/875800'],
           ['ScoutingStats 선수 기록', 'https://scoutingstats.ai/player/seo-woong-hwang-37735451/'],
           ['영플레이어상 보도 (머니투데이)', 'https://www.mt.co.kr/sports/2026/10/07/2026100710241855261'],
@@ -537,6 +606,12 @@ const suppliedHwangSeoWoong = {
   nation: '대한민국',
   position: 'CM / AM / 윙어',
   age: 21,
+  ratingSeason: '2026',
+  attack: 55,
+  passing: 83,
+  dribble: 58,
+  defense: 69,
+  vision: 62,
   birthDate: '2005-01-22',
   shirtNumber: 70,
   height: 177,
@@ -561,7 +636,8 @@ function RadarChart({ left, right }) {
       ;['left', 'right'].forEach((side) => {
         const player = side === 'left' ? left : right
         STAT_KEYS.forEach(([key]) => {
-          next[side][key] = player ? (Number(player[key]) || 0) * eased : 0
+          const value = Number(player?.[key])
+          next[side][key] = player?.[key] != null && Number.isFinite(value) ? value * eased : null
         })
       })
 
@@ -573,11 +649,12 @@ function RadarChart({ left, right }) {
     return () => cancelAnimationFrame(firstFrame)
   }, [left, right])
 
-  const points = (side) => STAT_KEYS.map(([,], index) => {
+  const points = (side) => STAT_KEYS.flatMap(([key], index) => {
+    const value = animatedValues[side][key]
+    if (value == null) return []
     const angle = -Math.PI / 2 + (Math.PI * 2 * index) / STAT_KEYS.length
-    const value = animatedValues[side][STAT_KEYS[index][0]] || 0
     const distance = radius * value / 100
-    return `${center + Math.cos(angle) * distance},${center + Math.sin(angle) * distance}`
+    return [`${center + Math.cos(angle) * distance},${center + Math.sin(angle) * distance}`]
   }).join(' ')
 
   return (
@@ -822,9 +899,20 @@ function App() {
         const hasSuppliedRatings = STAT_KEYS.some(([key]) =>
           player[key] != null && player[key] !== '' && Number.isFinite(Number(player[key])),
         )
+        const hasSuppliedRatingForSeason = supplied?.ratingSeason != null && supplied.ratingHistory?.some((item) =>
+          String(item.year) === String(supplied.ratingSeason),
+        )
+        const suppliedCurrentRating = supplied?.ratingHistory?.find((item) =>
+          String(item.year) === String(supplied.ratingSeason || '2026'),
+        )
+        const suppliedRatingDefaults = suppliedCurrentRating
+          ? Object.fromEntries(STAT_KEYS
+            .filter(([key]) => player[key] == null && suppliedCurrentRating[key] != null)
+            .map(([key]) => [key, suppliedCurrentRating[key]]))
+          : {}
         const defaultRatings = supplied ? [
           ...(supplied.ratingHistory || []),
-          ...(supplied.ratingSeason && hasSuppliedRatings ? [{
+          ...(supplied.ratingSeason && hasSuppliedRatings && !hasSuppliedRatingForSeason ? [{
             year: supplied.ratingSeason,
             ...Object.fromEntries(STAT_KEYS.map(([key]) => [key, Number(player[key]) || 0])),
             estimated: true,
@@ -833,9 +921,12 @@ function App() {
         ] : []
         return {
           ...player,
+          ...suppliedRatingDefaults,
           ...(suppliedPhotos[player.id] ? { photoUrl: suppliedPhotos[player.id] } : {}),
           ...(supplied ? {
             ratingSeason: player.ratingSeason || supplied.ratingSeason,
+            dataStatus: player.dataStatus || supplied.dataStatus,
+            ratingNote: player.ratingNote || supplied.ratingNote,
             seasonRecords: [
               ...existingRecords,
               ...supplied.seasonRecords.filter((record) => !existingRecordIds.has(record.id)),
@@ -1153,6 +1244,14 @@ function App() {
                   {STAT_KEYS.map(([key, label]) => (
                     <StatRow key={key} label={label} left={left?.[key]} right={right?.[key]} />
                   ))}
+                  {(left?.ratingNote || right?.ratingNote) && (
+                    <p className="stat-rating-note">
+                      {[left, right]
+                        .filter((player) => player?.ratingNote)
+                        .map((player) => `${player.name}: ${player.ratingNote}`)
+                        .join(' ')}
+                    </p>
+                  )}
                 </div>
               </div>
               <ActivityTrack
@@ -1327,7 +1426,7 @@ function App() {
                   </table>
                 </div>
                 <div className="cohort-footnote">
-                  2025 임시 환산식: 공격=50+50×min((골+도움)/90분, 1), 패스·드리블=제공된 성공률, 수비=50+4×(경기당 태클+인터셉트+볼 회수), 시야=50+25×경기당 키패스. 체력 등 근거 없는 항목은 2026 값만 유지합니다. 통합 OVR은 항목별 2025·2026 점수의 단순 평균 후 6개 항목 평균입니다. 리그 수준·표본 크기는 보정하지 않은 잠정 추정치입니다.
+                  임시 환산식: 공격=50+50×min((골+도움) per90, 1), 패스·드리블=제공된 성공률, 수비=50+4×(경기당 태클+인터셉트+볼 회수), 시야=50+25×경기당 키패스/기회 창출. 근거 없는 항목은 미평가로 제외합니다. 통합 OVR은 항목별 2025·2026 평균 후 평가 가능한 항목끼리 평균한 잠정 추정치이며, 표본 크기·리그 수준은 보정하지 않습니다.
                 </div>
               </div>
             )}

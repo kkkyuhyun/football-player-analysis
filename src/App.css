@@ -441,7 +441,13 @@ button { cursor: pointer; }
 .left-dot { background: var(--green); }
 .right-dot { background: var(--orange); }
 
-.stats-panel { display: grid; grid-template-rows: 24px repeat(6, 1fr); }
+.stats-panel { display: grid; grid-template-rows: 24px repeat(6, minmax(0, 1fr)) auto; }
+.stat-rating-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.4;
+}
 .stat-row {
   display: grid;
   grid-template-columns: 40px 1fr 40px;
