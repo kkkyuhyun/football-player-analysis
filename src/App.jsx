@@ -661,7 +661,7 @@ function ActivityTrack({ left, right }) {
     {
       player: right,
       className: 'track-right',
-      points: [[638, 320], [590, 286], [548, 330], [498, 276], [438, 312], [372, 252], [316, 292], [250, 236], [184, 278], [112, 216]],
+      points: [[112, 216], [184, 278], [250, 236], [316, 292], [372, 252], [438, 312], [498, 276], [548, 330], [590, 286], [638, 320]],
     },
   ]
 
@@ -687,8 +687,8 @@ function ActivityTrack({ left, right }) {
     <div className="tracking-panel">
       <div className="tracking-heading">
         <div>
-          <h3>활동·이동 트래킹</h3>
-          <span>시뮬레이션 경로 · 실제 경기 좌표가 등록되면 대체 가능</span>
+          <h3>이동 경로 비교</h3>
+          <span>양쪽 모두 좌→우 진행 · 예시 시뮬레이션이며 실제 경기 위치 데이터가 아닙니다.</span>
         </div>
         <div className="tracking-controls">
           <label>
@@ -708,7 +708,15 @@ function ActivityTrack({ left, right }) {
       </div>
 
       <div className="pitch-wrap">
-        <svg className="pitch" viewBox="0 0 720 460" aria-label="선수 이동 경로 축구장 트래킹">
+        <svg className="pitch" viewBox="0 0 720 460" aria-label="같은 방향으로 진행하는 예시 선수 이동 경로 비교">
+          <defs>
+            <marker id="track-arrow-left" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8f23d" />
+            </marker>
+            <marker id="track-arrow-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef8e5b" />
+            </marker>
+          </defs>
           <rect className="pitch-base" x="0" y="0" width="720" height="460" rx="8" />
           <rect className="pitch-outside" x="24" y="22" width="672" height="416" />
           <line className="pitch-line" x1="360" y1="22" x2="360" y2="438" />
@@ -724,11 +732,14 @@ function ActivityTrack({ left, right }) {
           {routes.map(({ player, className, points }) => {
             if (!player) return null
             const [x, y] = getPosition(points, progress)
-            const intensity = (Number(player.physical) || 50) / 100
             return (
               <g key={player.id}>
-                <path className={`track-path ${className}`} d={trackPath(points)} />
-                <circle className={`track-pulse ${className}`} cx={x} cy={y} r={18 + intensity * 7} />
+                <path
+                  className={`track-path ${className}`}
+                  d={trackPath(points)}
+                  markerEnd={`url(#track-arrow-${className === 'track-left' ? 'left' : 'right'})`}
+                />
+                <circle className={`track-pulse ${className}`} cx={x} cy={y} r="23" />
                 {points.map(([px, py], index) => (
                   <circle key={index} className={`track-node ${className}`} cx={px} cy={py} r="3" />
                 ))}
@@ -743,7 +754,7 @@ function ActivityTrack({ left, right }) {
         <div className="tracking-legend">
           {left && <span><i className="dot left-dot" />{left.name}</span>}
           {right && <span><i className="dot right-dot" />{right.name}</span>}
-          <small>{Math.round(progress * 100)}% 활동 구간</small>
+          <small>{Math.round(progress * 100)}% 시뮬레이션 진행</small>
         </div>
       </div>
     </div>
