@@ -723,131 +723,24 @@ function playerMatchesRole(player, role) {
 }
 
 function ActivityTrack({ left, right }) {
-  const [running, setRunning] = useState(true)
-  const [progress, setProgress] = useState(0)
-  const [speed, setSpeed] = useState(1)
-
-  useEffect(() => {
-    if (!running) return undefined
-
-    let frameId
-    let previous = performance.now()
-    const animate = (now) => {
-      const elapsed = Math.min(now - previous, 40)
-      previous = now
-      setProgress((current) => (current + elapsed / 8000 * speed) % 1)
-      frameId = requestAnimationFrame(animate)
-    }
-    frameId = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(frameId)
-  }, [running, speed])
-
-  const routes = [
-    {
-      player: left,
-      className: 'track-left',
-      points: [[82, 230], [118, 192], [168, 218], [214, 150], [278, 178], [340, 128], [402, 178], [468, 116], [532, 154], [610, 94]],
-    },
-    {
-      player: right,
-      className: 'track-right',
-      points: [[112, 216], [184, 278], [250, 236], [316, 292], [372, 252], [438, 312], [498, 276], [548, 330], [590, 286], [638, 320]],
-    },
-  ]
-
-  const getPosition = (points, routeProgress) => {
-    if (!Array.isArray(points) || points.length < 2) return [360, 230]
-    const safeProgress = Number.isFinite(routeProgress)
-      ? Math.max(0, Math.min(routeProgress, 1))
-      : 0
-    const scaled = safeProgress * (points.length - 1)
-    const index = Math.max(0, Math.min(Math.floor(scaled), points.length - 2))
-    const amount = scaled - index
-    return [
-      points[index][0] + (points[index + 1][0] - points[index][0]) * amount,
-      points[index][1] + (points[index + 1][1] - points[index][1]) * amount,
-    ]
-  }
-
-  const trackPath = (points) => points
-    .map(([x, y], index) => `${index === 0 ? 'M' : 'L'} ${x} ${y}`)
-    .join(' ')
+  const selectedPlayers = [left, right].filter(Boolean).map((player) => player.name).join(' · ')
 
   return (
-    <div className="tracking-panel">
+    <section className="tracking-panel">
       <div className="tracking-heading">
         <div>
-          <h3>이동 경로 비교</h3>
-          <span>양쪽 모두 좌→우 진행 · 예시 시뮬레이션이며 실제 경기 위치 데이터가 아닙니다.</span>
-        </div>
-        <div className="tracking-controls">
-          <label>
-            속도
-            <select value={speed} onChange={(event) => setSpeed(Number(event.target.value))}>
-              <option value="0.5">0.5×</option>
-              <option value="1">1×</option>
-              <option value="1.5">1.5×</option>
-              <option value="2">2×</option>
-            </select>
-          </label>
-          <button type="button" className="secondary-button" onClick={() => setProgress(0)}>처음으로</button>
-          <button type="button" className="primary-button" onClick={() => setRunning((current) => !current)}>
-            {running ? '일시정지' : '재생'}
-          </button>
+          <h3>실제 이동 경로 트래킹</h3>
+          <span>실측 좌표가 있어야 90분 경로와 구역 점유를 표시할 수 있습니다.</span>
         </div>
       </div>
-
-      <div className="pitch-wrap">
-        <svg className="pitch" viewBox="0 0 720 460" aria-label="같은 방향으로 진행하는 예시 선수 이동 경로 비교">
-          <defs>
-            <marker id="track-arrow-left" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#b8f23d" />
-            </marker>
-            <marker id="track-arrow-right" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#ef8e5b" />
-            </marker>
-          </defs>
-          <rect className="pitch-base" x="0" y="0" width="720" height="460" rx="8" />
-          <rect className="pitch-outside" x="24" y="22" width="672" height="416" />
-          <line className="pitch-line" x1="360" y1="22" x2="360" y2="438" />
-          <circle className="pitch-line" cx="360" cy="230" r="62" />
-          <circle className="pitch-center" cx="360" cy="230" r="4" />
-          <rect className="pitch-line" x="24" y="138" width="126" height="184" />
-          <rect className="pitch-line" x="570" y="138" width="126" height="184" />
-          <rect className="pitch-line" x="24" y="184" width="54" height="92" />
-          <rect className="pitch-line" x="642" y="184" width="54" height="92" />
-          <circle className="pitch-line" cx="150" cy="230" r="44" />
-          <circle className="pitch-line" cx="570" cy="230" r="44" />
-
-          {routes.map(({ player, className, points }) => {
-            if (!player) return null
-            const [x, y] = getPosition(points, progress)
-            return (
-              <g key={player.id}>
-                <path
-                  className={`track-path ${className}`}
-                  d={trackPath(points)}
-                  markerEnd={`url(#track-arrow-${className === 'track-left' ? 'left' : 'right'})`}
-                />
-                <circle className={`track-pulse ${className}`} cx={x} cy={y} r="23" />
-                {points.map(([px, py], index) => (
-                  <circle key={index} className={`track-node ${className}`} cx={px} cy={py} r="3" />
-                ))}
-                <g className={`track-marker ${className}`} transform={`translate(${x} ${y})`}>
-                  <circle r="18" />
-                  <text textAnchor="middle" dominantBaseline="middle">{player.name.slice(0, 1)}</text>
-                </g>
-              </g>
-            )
-          })}
-        </svg>
-        <div className="tracking-legend">
-          {left && <span><i className="dot left-dot" />{left.name}</span>}
-          {right && <span><i className="dot right-dot" />{right.name}</span>}
-          <small>{Math.round(progress * 100)}% 시뮬레이션 진행</small>
-        </div>
+      <div className="tracking-empty">
+        <strong>실제 선수 위치 데이터가 없습니다</strong>
+        <p>선택 선수: {selectedPlayers}. 현재 자료는 시즌 통계와 경기 이벤트이며, 이 정보만으로 공이 없을 때의 이동 경로나 90분 궤적을 복원할 수 없습니다.</p>
+        <span>필요한 좌표 CSV 열</span>
+        <code>player,match_id,period,time_s,x_m,y_m</code>
+        <p>실측 파일을 받으면 경기·전후반을 분리하고, 1초 초과 결측 구간은 연결하지 않아 실제 관측 경로만 표시해야 합니다.</p>
       </div>
-    </div>
+    </section>
   )
 }
 
