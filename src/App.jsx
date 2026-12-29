@@ -532,6 +532,7 @@ const suppliedProspects = [
 const suppliedHwangSeoWoong = {
   id: 'hwang-seo-woong-pohang-2026',
   name: '황서웅',
+  photoUrl: `${import.meta.env.BASE_URL}players/hwang-seo-woong.png`,
   club: '포항 스틸러스',
   nation: '대한민국',
   position: 'CM / AM / 윙어',
@@ -798,6 +799,7 @@ function App() {
         'kim-min-su-rangers-2006': `${import.meta.env.BASE_URL}players/kim-min-su.png`,
         'yang-minhyeok-kvc-westernlo-2026': `${import.meta.env.BASE_URL}players/yang-min-hyeok.png`,
         'yoon-do-young-magdeburg-2026': `${import.meta.env.BASE_URL}players/yoon-do-young.png`,
+        'hwang-seo-woong-pohang-2026': `${import.meta.env.BASE_URL}players/hwang-seo-woong.png`,
       }
 
       return next.map((player) => {
