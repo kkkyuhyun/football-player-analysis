@@ -414,6 +414,64 @@ const SUPPLIED_PLAYER_ANALYSIS = {
       sourceNote: '사용자 제공 자료 · 검증 전',
     },
   },
+  'hwang-seo-woong-pohang-2026': {
+    seasonRecords: [
+      {
+        id: 'hwang-2026-k-league-1',
+        season: '2026',
+        club: '포항 스틸러스',
+        competition: 'K리그1',
+        appearances: 32,
+        starts: 25,
+        minutes: 1868,
+        goals: 1,
+        assists: 1,
+        sourceNote: '사용자 제공 자료 · 2026-12-29 정리 · 출전 시간은 FotMob/FBref 집계 차이 · 검증 전',
+        metrics: [
+          ['출전 시간 (FotMob / FBref)', '1,868 / 1,857분'],
+          ['FotMob 평균 평점', '6.71'],
+          ['경고 / 퇴장', '0 / 0'],
+          ['패스 성공 / 성공률', '532회 / 83.0%'],
+          ['정확한 롱패스 / 성공률', '27회 / 60.0%'],
+          ['기회 창출 / 기대도움 (xA)', '15회 / 1.31'],
+          ['정확한 크로스 / 성공률', '5회 / 22.7%'],
+          ['드리블 성공 / 성공률', '23회 / 57.5%'],
+          ['상대 페널티박스 내 터치', '48회'],
+          ['볼 뺏김 / 파울 획득', '17회 / 19회'],
+          ['태클 / 인터셉트', '37회 / 17회'],
+          ['볼 회수 / 수비적 행동', '94회 / 67회'],
+          ['공격 지역 볼 탈취', '12회'],
+          ['슈팅 차단 / 걷어내기', '1회 / 12회'],
+          ['ScoutingStats 드리블 횟수 백분위', '90백분위'],
+          ['ScoutingStats 드리블 성공률 백분위', '84백분위'],
+          ['ScoutingStats 볼 경합 승률 백분위', '81백분위'],
+          ['2026년 9월 K리그 영플레이어상', '수상'],
+          ['활동량', '9월 리그 5경기 모두 출전 · 거리/스프린트 지표 미확보'],
+        ],
+        events: [
+          ['2026-08-25', '제주', '1도움 · 77분 출전 · FotMob 평점 7.8'],
+          ['2026-09-20', 'FC서울', '1골 · 90분 출전 · FotMob 평점 8.2 · 팀 2-1 승리'],
+        ],
+        sources: [
+          ['FotMob 선수 기록', 'https://www.fotmob.com/players/1612389/hwang-seo-ung'],
+          ['FBref 포항 2026 기록', 'https://fbref.com/en/squads/82d18831/Pohang-Steelers-Stats'],
+          ['Transfermarkt 선수 프로필', 'https://www.transfermarkt.com/seo-woong-hwang/profil/spieler/875800'],
+          ['ScoutingStats 선수 기록', 'https://scoutingstats.ai/player/seo-woong-hwang-37735451/'],
+          ['영플레이어상 보도 (머니투데이)', 'https://www.mt.co.kr/sports/2026/10/07/2026100710241855261'],
+          ['재계약 보도 (조선일보)', 'https://www.chosun.com/sports/football/2026/12/25/GZRDEMDGGJSWINZZG42TMMZVMM/'],
+          ['경기력 분석 (오마이스타)', 'https://star.ohmynews.com/NWS_Web/OhmyStar/at_pg.aspx?CNTN_CD=A0003273409'],
+        ],
+      },
+    ],
+    scoutingReport: {
+      role: '중앙 미드필더 (CM) · 공격형 미드필더 (AM) · 윙어',
+      strengths: '사용자 제공 기록과 분석에서 드리블·볼 운반, 적극적인 수비 가담, 중앙과 측면을 오가는 전술적 유연성이 강점으로 제시됨.',
+      development: '공격포인트 생산성, 결정적인 패스, 압박 상황의 볼 처리, 풀타임 체력 유지는 추가 관찰이 필요함. 경기당 이동 거리·고강도 달리기·스프린트 자료는 확보되지 않음.',
+      fit: '다목적 미드필더 유형으로 평가됨. 기회 창출 15회와 xA 1.31은 참고 지표이며, 전진 패스의 질과 실제 전술 적합성은 경기 영상 및 추가 지표로 검증해야 함.',
+      observedAt: '2026-12-29',
+      sourceNote: '사용자 제공 자료 · 정성 평가이며 객관적 100점 능력치나 확정 순위가 아님 · 통계 검증 전',
+    },
+  },
 }
 
 const suppliedKimMinSu = {
@@ -470,6 +528,19 @@ const suppliedProspects = [
     dataStatus: '제공 기록 기반 능력치 추정',
   },
 ]
+
+const suppliedHwangSeoWoong = {
+  id: 'hwang-seo-woong-pohang-2026',
+  name: '황서웅',
+  club: '포항 스틸러스',
+  nation: '대한민국',
+  position: 'CM / AM / 윙어',
+  age: 21,
+  birthDate: '2005-01-22',
+  shirtNumber: 70,
+  height: 177,
+  profileDetails: '생년월일 2005-01-22 · 177cm · 등번호 70 · 2024년 프로 입단 · 포항 U-12 / U-15 / U-18 출신 · 2026-12-25 재계약 발표',
+}
 
 function RadarChart({ left, right }) {
   const size = 320
@@ -718,6 +789,10 @@ function App() {
         localStorage.setItem('yang-yoon-supplied-v1', 'registered')
         next = [...suppliedProspects, ...next]
       }
+      if (localStorage.getItem('hwang-seo-woong-supplied-v1') !== 'registered') {
+        localStorage.setItem('hwang-seo-woong-supplied-v1', 'registered')
+        next = [suppliedHwangSeoWoong, ...next]
+      }
 
       const suppliedPhotos = {
         'kim-min-su-rangers-2006': `${import.meta.env.BASE_URL}players/kim-min-su.png`,
@@ -731,14 +806,17 @@ function App() {
         const existingRecordIds = new Set(existingRecords.map((record) => record.id))
         const existingRatings = player.ratingHistory || []
         const existingRatingYears = new Set(existingRatings.map((item) => String(item.year)))
+        const hasSuppliedRatings = STAT_KEYS.some(([key]) =>
+          player[key] != null && player[key] !== '' && Number.isFinite(Number(player[key])),
+        )
         const defaultRatings = supplied ? [
           ...(supplied.ratingHistory || []),
-          {
+          ...(supplied.ratingSeason && hasSuppliedRatings ? [{
             year: supplied.ratingSeason,
             ...Object.fromEntries(STAT_KEYS.map(([key]) => [key, Number(player[key]) || 0])),
             estimated: true,
             method: '사용자 제공 자료 기반 2026 능력치 추정',
-          },
+          }] : []),
         ] : []
         return {
           ...player,
@@ -1257,6 +1335,9 @@ function App() {
                         <button className="report-edit" onClick={() => openReportEditor(player)}>편집</button>
                       </div>
                       <div className="report-role">{report.role || '플레이 역할 미기록'}</div>
+                      {player.profileDetails && (
+                        <div className="report-field"><span>선수 정보</span><p>{player.profileDetails}</p></div>
+                      )}
                       <div className="report-field"><span>강점</span><p>{report.strengths || '관찰 내용 미입력'}</p></div>
                       <div className="report-field"><span>개선 과제</span><p>{report.development || '관찰 내용 미입력'}</p></div>
                       <div className="report-field"><span>전술 적합성</span><p>{report.fit || '추가 분석 필요'}</p></div>
