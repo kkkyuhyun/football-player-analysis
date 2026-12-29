@@ -655,11 +655,11 @@ function RadarChart({ left, right }) {
       })
 
       setAnimatedValues(next)
-      if (progress < 1) requestAnimationFrame(animate)
+      if (progress < 1) frameId = requestAnimationFrame(animate)
     }
 
-    const firstFrame = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(firstFrame)
+    let frameId = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(frameId)
   }, [left, right])
 
   const points = (side) => STAT_KEYS.flatMap(([key], index) => {
@@ -731,6 +731,7 @@ function ActivityTrack({ left, right }) {
   const routes = useMemo(() => [left, right].map((player, playerIndex) => {
     if (!player) return null
     const position = String(player.position || '').toLowerCase()
+    const name = String(player.name || '?')
     const isCentral = /cm|dm|중앙/.test(position)
     const isWide = /rw|lw|wing|윙어|측면/.test(position)
     const isAttackingMid = /am|공격형/.test(position)
@@ -762,7 +763,7 @@ function ActivityTrack({ left, right }) {
         22 + Math.max(0.04, Math.min(y, 0.96)) * 416,
       ]
     })
-    return { player, className: playerIndex === 0 ? 'track-left' : 'track-right', points }
+    return { player, name, className: playerIndex === 0 ? 'track-left' : 'track-right', points }
   }).filter(Boolean), [left, right])
 
   useEffect(() => {
@@ -834,7 +835,7 @@ function ActivityTrack({ left, right }) {
           <rect className="pitch-line" x="642" y="184" width="54" height="92" />
           <circle className="pitch-line" cx="150" cy="230" r="44" />
           <circle className="pitch-line" cx="570" cy="230" r="44" />
-          {routes.map(({ player, className, points }) => {
+          {routes.map(({ player, name, className, points }) => {
             const scaled = progress * (points.length - 1)
             const index = Math.floor(scaled)
             const amount = scaled - index
@@ -855,7 +856,7 @@ function ActivityTrack({ left, right }) {
                 <circle className={`track-pulse ${className}`} cx={current[0]} cy={current[1]} r="22" />
                 <g className={`track-marker ${className}`} transform={`translate(${current[0]} ${current[1]})`}>
                   <circle r="18" />
-                  <text textAnchor="middle" dominantBaseline="middle">{player.name.slice(0, 1)}</text>
+                  <text textAnchor="middle" dominantBaseline="middle">{name.slice(0, 1)}</text>
                 </g>
               </g>
             )
