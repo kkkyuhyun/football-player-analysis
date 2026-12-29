@@ -730,14 +730,15 @@ function ActivityTrack({ left, right }) {
 
   const routes = useMemo(() => [left, right].map((player, playerIndex) => {
     if (!player) return null
-    const position = (player.position || '').toLowerCase()
+    const position = String(player.position || '').toLowerCase()
     const isCentral = /cm|dm|중앙/.test(position)
     const isWide = /rw|lw|wing|윙어|측면/.test(position)
     const isAttackingMid = /am|공격형/.test(position)
     const isForward = /st|striker|cf|fw|공격수/.test(position)
     const baseX = isCentral ? 0.52 : isAttackingMid ? 0.64 : isWide ? 0.72 : isForward ? 0.8 : 0.38
     const baseY = position.includes('rw') ? 0.34 : position.includes('lw') ? 0.66 : 0.5
-    const seed = [...player.id].reduce((sum, character) => sum + character.charCodeAt(0), 0)
+    const seed = [...String(player.id ?? player.name ?? playerIndex)]
+      .reduce((sum, character) => sum + character.charCodeAt(0), 0)
     const phase = (seed % 360) * Math.PI / 180
     const phaseTwo = phase + 1.7 + playerIndex * 0.8
     const attack = Number(player.attack) || 50
